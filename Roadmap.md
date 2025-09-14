@@ -1,4 +1,4 @@
-# Open-Xtract Roadmap
+# Roadmap
 
 Welcome to the **Open-Xtract** roadmap. This page highlights our current progress, upcoming features, and long-term goals for the project. Our mission is to make document parsing, extraction, and processing **open, lightweight, and provider-agnostic**, so developers can build powerful pipelines without lock-in.
 
