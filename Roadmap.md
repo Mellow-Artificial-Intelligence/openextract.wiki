@@ -7,12 +7,12 @@ still leaving room to learn from users and provider behavior.
 
 Planning horizon: 2026 H2 through 2028+.
 
-Status baseline: `openextract` is currently a beta Python package at `0.9.0`
-(shipped 2026-07-12) with a compact public API, documented stability/compatibility
+Status baseline: `openextract` is currently a beta Python package at `0.10.0`
+(shipping 2026-07-21) with a compact public API, documented stability/compatibility
 policy, provider extras, CLI contracts, docs pages beyond the README, examples,
 SSRF protections for URL input, pinned GitHub Actions, and a rolling dependency
-embargo. Follow-up docs and harness work from issues #119–#127 landed in #138
-(2026-07-21).
+embargo. `0.10.0` packages the Phase 1 follow-up docs/harness work from issues
+#119–#127 / #138 (`extract_many` event-loop guard, live smoke, SECURITY.md expansion).
 
 ## North Star
 
@@ -101,7 +101,7 @@ Current output contract:
 
 ### Current Constraints And Risks
 
-- The package is beta (`0.9.x`); 1.0 contracts are drafted but not yet frozen.
+- The package is beta (`0.10.x`); 1.0 contracts are drafted but not yet frozen.
 - The API is intentionally small, but several features are encoded as keyword
   arguments rather than a larger configuration object.
 - URL handling is safer than a naive fetch, but remote input remains a
@@ -194,7 +194,7 @@ Target window: 2026 Q3.
 Recommended release target: `0.9.0`.
 
 **Status: complete.** `0.9.0` shipped 2026-07-12; remaining Phase 1 docs/harness
-items closed via #119–#127 / #138 (2026-07-21).
+items closed via #119–#127 / #138 and packaged in `0.10.0` (2026-07-21).
 
 Theme: reduce ambiguity, harden boundaries, and document current behavior before
 adding major new concepts.
@@ -387,8 +387,8 @@ Target window: 2026 Q4.
 
 Recommended release target: `1.0.0`.
 
-**Status: in progress.** Several Phase 2 prerequisites already landed during /
-after `0.9.0` (stability docs, CLI contracts, provider matrix, release checklist,
+**Status: in progress.** Several Phase 2 prerequisites shipped in `0.9.0` /
+`0.10.0` (stability docs, CLI contracts, provider matrix, release checklist,
 event-loop guard, live-smoke harness). Remaining gates are broader live provider
 verification, implementing accepted input-size design, and final 1.0 freeze.
 
@@ -1157,7 +1157,7 @@ Recommended cadence:
 
 ## Near-Term Recommended Sequence
 
-Completed through `0.9.0` / #138:
+Completed through `0.10.0` / #138:
 
 1. ~~Link this roadmap from the README.~~
 2. ~~Ship provider install and CLI partial-failure work.~~
@@ -1168,6 +1168,7 @@ Completed through `0.9.0` / #138:
 7. ~~Add CLI contract docs.~~
 8. ~~Cut `0.9.0` as beta.~~
 9. ~~Add opt-in live provider smoke harness + troubleshooting/release docs.~~
+10. ~~Package the Phase 1 follow-ups as `0.10.0` and refresh the landing page.~~
 
 Next coherent sequence toward `1.0.0`:
 
