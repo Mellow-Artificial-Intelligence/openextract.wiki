@@ -7,10 +7,12 @@ still leaving room to learn from users and provider behavior.
 
 Planning horizon: 2026 H2 through 2028+.
 
-Status baseline: `openextract` is currently an alpha Python package at `0.8.x`
-with a compact public API, strict unit coverage, provider extras, a CLI, examples,
+Status baseline: `openextract` is currently a beta Python package at `0.9.0`
+(shipped 2026-07-12) with a compact public API, documented stability/compatibility
+policy, provider extras, CLI contracts, docs pages beyond the README, examples,
 SSRF protections for URL input, pinned GitHub Actions, and a rolling dependency
-embargo.
+embargo. Follow-up docs and harness work from issues #119–#127 landed in #138
+(2026-07-21).
 
 ## North Star
 
@@ -79,34 +81,38 @@ Current output contract:
 
 - Small public API that is easy to explain.
 - Provider support through `pydantic-ai` and optional extras.
-- Explicit exception hierarchy.
-- CLI with structured exit codes.
-- Async and batch support.
+- Explicit exception hierarchy, including `ProviderNotInstalledError`.
+- CLI with structured exit codes and documented stdout/stderr contracts.
+- Async and batch support, with an explicit `extract_many` active-event-loop guard.
 - Token usage surface.
 - Strict unit coverage with a 100 percent coverage gate.
 - URL fetch timeout and redirect limit.
-- SSRF host validation for URL inputs and redirects.
+- SSRF host validation for URL inputs and redirects, documented in `SECURITY.md`.
+- Public API stability audit and compatibility/deprecation policy.
+- Provider capability matrix with verified / expected / unknown status.
+- Troubleshooting guide and maintainer release checklist.
+- Opt-in live provider smoke harness (`OPENEXTRACT_LIVE_SMOKE=1`).
+- Input size limits design proposal (`docs/design/input-size-limits.md`).
 - PEP 561 marker via `py.typed`.
 - Pinned GitHub Actions.
 - Rolling 24-hour dependency embargo through `uv`.
-- Runnable examples and smoke tests.
-- Basic benchmark script for local overhead.
+- Runnable examples and fixture-based smoke tests.
+- Documented benchmark script for local overhead.
 
 ### Current Constraints And Risks
 
-- The package is marked alpha, so users may not know what is stable.
+- The package is beta (`0.9.x`); 1.0 contracts are drafted but not yet frozen.
 - The API is intentionally small, but several features are encoded as keyword
   arguments rather than a larger configuration object.
-- `extract_many` uses `asyncio.run`, which is fine from sync code but needs clear
-  behavior when called from an already-running event loop.
 - URL handling is safer than a naive fetch, but remote input remains a
-  security-sensitive boundary.
-- Local files and URLs are fully read into memory before model submission.
-- There is no formal provider capability matrix for supported media types,
-  maximum sizes, usage reporting reliability, timeout behavior, or model quirks.
+  security-sensitive boundary (DNS rebinding is still out of scope).
+- Local files and URLs are fully read into memory before model submission; size
+  limits are designed but not yet implemented.
+- Provider capability matrix exists, but many media cells are still expected /
+  unknown pending broader live verification.
 - There is no dedicated evaluation harness for extraction accuracy.
-- Documentation is currently README-heavy plus a static landing page.
-- Live provider testing is optional and limited.
+- Live provider smoke coverage is opt-in and currently one representative path;
+  1.0 still wants broader provider verification.
 - Batch behavior is useful but still basic: no rate limiting, checkpoints,
   per-item usage aggregation, or JSONL output.
 
@@ -130,7 +136,7 @@ instead of shipping isolated features.
 
 | Horizon | Target | Theme | Primary Outcome |
 | --- | --- | --- | --- |
-| 2026 Q3 | 0.9 beta | Stabilize alpha | Public contracts are audited, documented, and hardened. |
+| 2026 Q3 | 0.9 beta | Stabilize alpha | **Shipped** — public contracts audited, documented, and hardened. |
 | 2026 Q4 | 1.0 | Stable foundation | Core API, CLI, docs, provider matrix, and release process are production-ready. |
 | 2027 H1 | 1.x | Production scale | Batch extraction, observability, rate limits, and large-input workflows mature. |
 | 2027 H2 | 1.x / 2.0 planning | Quality layer | Evaluations, evidence, provenance, and repair loops become first-class. |
@@ -187,10 +193,15 @@ Target window: 2026 Q3.
 
 Recommended release target: `0.9.0`.
 
+**Status: complete.** `0.9.0` shipped 2026-07-12; remaining Phase 1 docs/harness
+items closed via #119–#127 / #138 (2026-07-21).
+
 Theme: reduce ambiguity, harden boundaries, and document current behavior before
 adding major new concepts.
 
 ### 1. Public API Audit
+
+**Done** (#115, #116).
 
 Purpose: decide what can become stable in 1.0 and what should remain
 experimental.
@@ -217,6 +228,8 @@ Acceptance criteria:
 
 ### 2. Error Model Hardening
 
+**Done** for the 0.9 scope (#117, #118): retry/concurrency validation, provider install errors, CLI exit codes. Dedicated `InputFileError` remains deferred.
+
 Purpose: make failure modes precise and actionable without leaking provider
 internals unnecessarily.
 
@@ -239,6 +252,8 @@ Acceptance criteria:
 - Unexpected exceptions preserve useful context without exposing secrets.
 
 ### 3. Input Boundary Hardening
+
+**Partially done:** URL security docs and risk boundaries shipped (#119). Input size limits have a design proposal (#125); implementation is a 1.0 follow-up.
 
 Purpose: keep the simple input API while making remote and large inputs safer.
 
@@ -264,6 +279,8 @@ Acceptance criteria:
 - Security docs mention URL input risk and safe defaults.
 
 ### 4. Provider Install And Capability Clarity
+
+**Done** (#118, #120): `ProviderNotInstalledError`, CLI exit `6`, and provider capability matrix.
 
 Purpose: make provider setup predictable and reduce support issues.
 
@@ -293,6 +310,8 @@ Acceptance criteria:
 
 ### 5. CLI Polishing
 
+**Done** for the 0.9/1.0-doc scope (#118, #127): `--continue-on-error`, exit codes, stdout/stderr contracts. JSONL / config-file ideas remain deferred.
+
 Purpose: make the CLI reliable enough for scripting and early production use.
 
 Tasks:
@@ -314,6 +333,8 @@ Acceptance criteria:
 - Batch partial failure shape is documented and tested.
 
 ### 6. Documentation Restructure
+
+**Mostly done** (#121, #122, #128, #138): roadmap link, troubleshooting, CLI contracts, providers, security, benchmarking docs. A generated API-reference site remains optional before 1.0.
 
 Purpose: make docs usable beyond the README.
 
@@ -346,6 +367,8 @@ Acceptance criteria:
 
 ### 7. Beta Release Gate
 
+**Done** — `0.9.0` shipped.
+
 Purpose: know when `0.9.0` is ready.
 
 `0.9.0` should not ship until:
@@ -364,10 +387,18 @@ Target window: 2026 Q4.
 
 Recommended release target: `1.0.0`.
 
+**Status: in progress.** Several Phase 2 prerequisites already landed during /
+after `0.9.0` (stability docs, CLI contracts, provider matrix, release checklist,
+event-loop guard, live-smoke harness). Remaining gates are broader live provider
+verification, implementing accepted input-size design, and final 1.0 freeze.
+
 Theme: establish stable contracts for the core library, CLI, docs, releases, and
 security posture.
 
 ### 1. Define The 1.0 Contract
+
+**Mostly done** (#115, #116): stability table and compatibility policy are in the
+README. Remaining work is the final 1.0 freeze review.
 
 Purpose: make promises that integrators can rely on.
 
@@ -406,6 +437,10 @@ Acceptance criteria:
 - Public behavior has regression tests.
 
 ### 2. Provider Compatibility Program
+
+**Started** (#120, #123): capability matrix and opt-in live smoke harness exist.
+Still needed before 1.0: broaden live checks to at least three representative
+providers and record verified model IDs in release notes.
 
 Purpose: keep "bring your own model" honest.
 
@@ -456,6 +491,10 @@ Acceptance criteria:
 
 ### 4. Batch Reliability Baseline
 
+**Partially done** (#117, #124, #127): concurrency/retry validation, active
+event-loop guard, and CLI partial-failure docs. Per-item timeout/usage and richer
+batch diagnostics remain open.
+
 Purpose: make batch extraction safe enough for real workloads.
 
 Tasks:
@@ -477,6 +516,10 @@ Acceptance criteria:
 - Invalid batch options fail early with actionable errors.
 
 ### 5. Release And Supply-Chain Readiness
+
+**Mostly done** (#126): maintainer release checklist is in `CONTRIBUTING.md`.
+Pinned Actions and the dependency embargo remain ongoing process work; SBOM /
+attestation stay optional.
 
 Purpose: make releases repeatable and auditable.
 
@@ -622,7 +665,7 @@ Purpose: keep local overhead small and prevent regressions.
 
 Tasks:
 
-- Turn `scripts/bench.py` into a documented maintainer tool.
+- ~~Turn `scripts/bench.py` into a documented maintainer tool.~~ **Done** (#128).
 - Capture baseline import time, media-read overhead, agent construction cost,
   and mocked extraction overhead.
 - Decide whether any benchmark should run in CI with generous thresholds.
@@ -825,8 +868,8 @@ This section lists detailed epics that can be scheduled into phases.
 
 ### API And Types
 
-- Add API stability docs.
-- Add explicit option validation for retry and concurrency settings.
+- ~~Add API stability docs.~~ **Done**
+- ~~Add explicit option validation for retry and concurrency settings.~~ **Done**
 - Decide whether to add `ExtractOptions`.
 - Design `ExtractResult[T]` for future diagnostics, usage, evidence, and timing.
 - Keep `extract()` returning only `T`.
@@ -837,8 +880,8 @@ This section lists detailed epics that can be scheduled into phases.
 
 ### Inputs And Media
 
-- Add documented input size guidance.
-- Add configurable max size for URL and local inputs if supported.
+- ~~Add documented input size guidance.~~ **Design drafted** (`docs/design/input-size-limits.md`)
+- Add configurable max size for URL and local inputs if supported. *(implementation follow-up)*
 - Add optional content hashing for diagnostics and caching without exposing raw
   data.
 - Add page-range support for documents if preprocessing is introduced.
@@ -852,8 +895,8 @@ This section lists detailed epics that can be scheduled into phases.
 
 - Maintain provider prefix to extra mapping.
 - Maintain provider environment variable docs.
-- Maintain provider capability matrix.
-- Add live smoke tests behind explicit environment variables.
+- ~~Maintain provider capability matrix.~~ **Done** (keep current)
+- ~~Add live smoke tests behind explicit environment variables.~~ **Done** (expand coverage)
 - Track provider-specific structured-output quirks.
 - Track provider-specific media limits.
 - Track usage-reporting availability.
@@ -861,8 +904,8 @@ This section lists detailed epics that can be scheduled into phases.
 
 ### Reliability
 
-- Validate retry settings.
-- Validate concurrency settings.
+- ~~Validate retry settings.~~ **Done**
+- ~~Validate concurrency settings.~~ **Done**
 - Add per-call timeout strategy if supported cleanly.
 - Add rate limiting separate from concurrency.
 - Add batch checkpointing and resume.
@@ -883,7 +926,7 @@ This section lists detailed epics that can be scheduled into phases.
 ### Security And Privacy
 
 - Keep SSRF protections on by default.
-- Document private URL opt-out risks.
+- ~~Document private URL opt-out risks.~~ **Done**
 - Consider allowlist-based URL fetching for locked-down environments.
 - Add response size limits.
 - Avoid logging raw media, schema contents that may include secrets, or provider
@@ -895,7 +938,7 @@ This section lists detailed epics that can be scheduled into phases.
 
 ### CLI
 
-- Stabilize exit codes.
+- ~~Stabilize exit codes.~~ **Documented/tested** (provisional until 1.0 freeze)
 - Add compact JSON and JSONL output if needed.
 - Add progress to stderr only.
 - Add output file support if it does not complicate stdout contracts.
@@ -906,11 +949,11 @@ This section lists detailed epics that can be scheduled into phases.
 ### Docs And Examples
 
 - Keep README short enough for quick start.
-- Move deeper material into docs pages.
-- Add API reference.
-- Add troubleshooting guide.
-- Add provider setup guide.
-- Add security guide.
+- Move deeper material into docs pages. *(started: `docs/cli.md`, `providers.md`, `troubleshooting.md`, `live-smoke.md`, `benchmarking.md`, design notes)*
+- Add API reference. *(README reference exists; dedicated generated page still open)*
+- ~~Add troubleshooting guide.~~ **Done**
+- ~~Add provider setup guide.~~ **Done** (capability matrix + install extras)
+- ~~Add security guide.~~ **Done** (`SECURITY.md` URL model)
 - Add batch guide.
 - Add evaluation guide once eval tooling exists.
 - Keep examples runnable in smoke tests.
@@ -918,7 +961,7 @@ This section lists detailed epics that can be scheduled into phases.
 
 ### Release Operations
 
-- Add release checklist.
+- ~~Add release checklist.~~ **Done**
 - Keep changelog current.
 - Keep release workflow minimal and auditable.
 - Maintain pinned GitHub Actions.
@@ -929,76 +972,42 @@ This section lists detailed epics that can be scheduled into phases.
 
 ## Suggested Issue Backlog
 
-These are concrete issue candidates for the next planning pass.
+Tracked against GitHub issues. Completed items stay listed for history.
 
-### P0 Before 0.9
+### P0 Before 0.9 — complete
 
-1. Audit public API and mark stable versus provisional.
-   - Area: API.
-   - Acceptance: docs list each exported symbol and expected stability.
-
-2. Document compatibility and deprecation policy.
-   - Area: release.
-   - Acceptance: policy is linked from README or docs.
-
-3. Validate retry and concurrency options.
-   - Area: reliability.
-   - Acceptance: invalid values fail early and tests cover edge cases.
-
-4. Finish provider install error release path.
-   - Area: providers.
-   - Acceptance: error, CLI exit code, README docs, and changelog agree.
-
-5. Document URL input security model.
-   - Area: security.
-   - Acceptance: docs cover SSRF protections, redirects, timeout, private URL
-     opt-out, and remaining risk.
-
-6. Add provider capability matrix.
-   - Area: providers.
-   - Acceptance: at least current providers are listed with verified, expected,
-     or unknown capability status.
-
-7. Link roadmap from README.
-   - Area: docs.
-   - Acceptance: README has a visible `Roadmap` link.
+1. ~~Audit public API and mark stable versus provisional.~~ **Done** (#115)
+2. ~~Document compatibility and deprecation policy.~~ **Done** (#116)
+3. ~~Validate retry and concurrency options.~~ **Done** (#117)
+4. ~~Finish provider install error release path.~~ **Done** (#118)
+5. ~~Document URL input security model.~~ **Done** (#119)
+6. ~~Add provider capability matrix.~~ **Done** (#120)
+7. ~~Link roadmap from README.~~ **Done** (#121)
 
 ### P1 Before 1.0
 
 8. Add API reference docs.
    - Area: docs.
    - Acceptance: public functions, parameters, returns, and errors are covered.
+   - Note: README API reference exists; a generated/docs-site page is still open.
 
-9. Add troubleshooting guide.
-   - Area: docs.
-   - Acceptance: provider installs, credentials, validation errors, URL fetch
-     errors, and CLI failures are covered.
+9. ~~Add troubleshooting guide.~~ **Done** (#122)
 
-10. Add live provider smoke test harness.
-    - Area: providers.
-    - Acceptance: tests run only when explicit env vars and credentials are set.
+10. ~~Add live provider smoke test harness.~~ **Done** (#123)
+    - Remaining before 1.0: broaden to ≥3 representative providers and record
+      verified model IDs in release notes.
 
-11. Clarify sync batch behavior inside active event loops.
-    - Area: API.
-    - Acceptance: behavior is tested and documented.
+11. ~~Clarify sync batch behavior inside active event loops.~~ **Done** (#124)
 
-12. Add input size limit design.
-    - Area: inputs.
-    - Acceptance: design covers URL, local path, bytes, file-like objects, and
-      compatibility risks.
+12. ~~Add input size limit design.~~ **Done** (#125)
+    - Remaining: implement the accepted design (`InputTooLargeError` / 50 MiB
+      default) before or with 1.0 if the design is accepted as-is.
 
-13. Add release checklist.
-    - Area: release.
-    - Acceptance: checklist covers version bump, changelog, docs, tests, tag,
-      PyPI, GitHub release, and post-release validation.
+13. ~~Add release checklist.~~ **Done** (#126)
 
-14. Document CLI stdout and stderr contracts.
-    - Area: CLI.
-    - Acceptance: docs explain machine-readable stdout and human/progress stderr.
+14. ~~Document CLI stdout and stderr contracts.~~ **Done** (#127)
 
-15. Turn benchmark script into documented maintainer tool.
-    - Area: reliability.
-    - Acceptance: docs explain what it measures and what it does not measure.
+15. ~~Turn benchmark script into documented maintainer tool.~~ **Done** (#128)
 
 ### P2 After 1.0
 
@@ -1070,10 +1079,13 @@ These are concrete issue candidates for the next planning pass.
 
 Before larger changes, write short design notes for:
 
-- Public API stability and 1.0 contract.
+- ~~Public API stability and 1.0 contract.~~ **Done** (README stability +
+  compatibility policy).
 - Rich result object versus separate helper functions.
-- Input size limits and large-media handling.
-- Provider capability matrix methodology.
+- ~~Input size limits and large-media handling.~~ **Drafted**
+  (`docs/design/input-size-limits.md`); awaiting acceptance + implementation.
+- ~~Provider capability matrix methodology.~~ **Done** (`docs/providers.md`
+  verified / expected / unknown).
 - Batch rate limiting and resumability.
 - Evidence/provenance metadata.
 - Evaluation metrics and fixture policy.
@@ -1145,16 +1157,27 @@ Recommended cadence:
 
 ## Near-Term Recommended Sequence
 
-The next coherent sequence is:
+Completed through `0.9.0` / #138:
 
-1. Link this roadmap from the README.
-2. Ship the unreleased provider install and CLI partial-failure work.
-3. Add API stability and compatibility docs.
-4. Add provider capability matrix.
-5. Add URL/input security docs.
-6. Validate retry and concurrency options.
-7. Add CLI contract docs.
-8. Cut `0.9.0` as beta.
-9. Run live provider smoke checks.
-10. Complete 1.0 release checklist and cut `1.0.0` only when release gates pass.
+1. ~~Link this roadmap from the README.~~
+2. ~~Ship provider install and CLI partial-failure work.~~
+3. ~~Add API stability and compatibility docs.~~
+4. ~~Add provider capability matrix.~~
+5. ~~Add URL/input security docs.~~
+6. ~~Validate retry and concurrency options.~~
+7. ~~Add CLI contract docs.~~
+8. ~~Cut `0.9.0` as beta.~~
+9. ~~Add opt-in live provider smoke harness + troubleshooting/release docs.~~
+
+Next coherent sequence toward `1.0.0`:
+
+1. Accept or revise the input size limits design, then implement it.
+2. Broaden live smoke checks to at least three representative providers and
+   record verified model IDs.
+3. Promote more provider-matrix cells from expected → verified where evidence
+   exists.
+4. Decide whether a generated API-reference page is required for 1.0 or whether
+   the README reference is enough.
+5. Run the maintainer release checklist end-to-end on a dry run.
+6. Cut `1.0.0` only when the Phase 2 release gates pass.
 
