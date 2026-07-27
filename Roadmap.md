@@ -195,7 +195,7 @@ Target window: 2026 Q3.
 Recommended release target: `0.9.0`.
 
 **Status: complete.** `0.9.0` shipped 2026-07-12; remaining Phase 1 docs/harness
-items closed via #119–#127 / #138 and packaged in `0.10.0` (2026-07-21).
+items closed via #119–#127 / #138; packaging as `0.10.0` tracked in #147.
 
 Theme: reduce ambiguity, harden boundaries, and document current behavior before
 adding major new concepts.
@@ -1090,15 +1090,15 @@ Before larger changes, write short design notes for:
 
 - ~~Public API stability and 1.0 contract.~~ **Done** (README stability +
   compatibility policy).
-- Rich result object versus separate helper functions.
+- Rich result object versus separate helper functions. **Tracked** (#149)
 - ~~Input size limits and large-media handling.~~ **Drafted**
-  (`docs/design/input-size-limits.md`); awaiting acceptance + implementation.
+  (`docs/design/input-size-limits.md`); implementation **Tracked** (#143).
 - ~~Provider capability matrix methodology.~~ **Done** (`docs/providers.md`
   verified / expected / unknown).
-- Batch rate limiting and resumability.
+- Batch rate limiting and resumability. **Tracked** (#153, #154)
 - Evidence/provenance metadata.
 - Evaluation metrics and fixture policy.
-- CLI JSONL and output contract.
+- CLI JSONL and output contract. **Tracked** (#151)
 
 Each design note should answer:
 
