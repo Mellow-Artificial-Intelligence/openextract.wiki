@@ -7,12 +7,13 @@ still leaving room to learn from users and provider behavior.
 
 Planning horizon: 2026 H2 through 2028+.
 
-Status baseline: `openextract` is currently a beta Python package at `0.10.0`
-(shipping 2026-07-21) with a compact public API, documented stability/compatibility
+Status baseline: `openextract` is currently a beta Python package at `0.9.0`
+(shipping 2026-07-12) with a compact public API, documented stability/compatibility
 policy, provider extras, CLI contracts, docs pages beyond the README, examples,
 SSRF protections for URL input, pinned GitHub Actions, and a rolling dependency
-embargo. `0.10.0` packages the Phase 1 follow-up docs/harness work from issues
-#119–#127 / #138 (`extract_many` event-loop guard, live smoke, SECURITY.md expansion).
+embargo. Phase 1 follow-up docs/harness work from issues #119–#127 / #138
+(`extract_many` event-loop guard, live smoke, SECURITY.md expansion) is on `main`
+under `CHANGELOG.md` `[Unreleased]`; packaging as `0.10.0` is tracked in #147.
 
 ## North Star
 
@@ -156,12 +157,12 @@ Goal: make the roadmap actionable and keep it connected to releases.
 - Keep this file as the source of truth for long-range direction.
 - Create GitHub milestones matching the major phases.
 - Convert the immediate issue candidates near the end of this file into tracked
-  issues.
+  issues. Near-term 1.0 / P2 follow-ups filed as #143–#154 (2026-07-27).
 - Add labels for workstreams:
   - `area:api`
   - `area:cli`
   - `area:docs`
-  - `area:evaluation`
+  - `area:evaluation` *(missing — #150)*
   - `area:inputs`
   - `area:providers`
   - `area:reliability`
@@ -170,13 +171,13 @@ Goal: make the roadmap actionable and keep it connected to releases.
 - Add labels for urgency:
   - `priority:p0`
   - `priority:p1`
-  - `priority:p2`
-  - `priority:p3`
+  - `priority:p2` *(missing — #150)*
+  - `priority:p3` *(missing — #150)*
 - Add labels for maturity:
-  - `kind:bug`
+  - `kind:bug` *(missing — #150)*
   - `kind:feature`
   - `kind:docs`
-  - `kind:refactor`
+  - `kind:refactor` *(missing — #150)*
   - `kind:research`
   - `kind:test`
 
@@ -253,7 +254,7 @@ Acceptance criteria:
 
 ### 3. Input Boundary Hardening
 
-**Partially done:** URL security docs and risk boundaries shipped (#119). Input size limits have a design proposal (#125); implementation is a 1.0 follow-up.
+**Partially done:** URL security docs and risk boundaries shipped (#119). Input size limits have a design proposal (#125); implementation tracked in #143.
 
 Purpose: keep the simple input API while making remote and large inputs safer.
 
@@ -986,22 +987,23 @@ Tracked against GitHub issues. Completed items stay listed for history.
 
 ### P1 Before 1.0
 
-8. Add API reference docs.
+8. Add API reference docs. **Tracked** (#146)
    - Area: docs.
    - Acceptance: public functions, parameters, returns, and errors are covered.
-   - Note: README API reference exists; a generated/docs-site page is still open.
+   - Note: README API reference exists; decide whether a generated/docs-site page
+     is required for 1.0.
 
 9. ~~Add troubleshooting guide.~~ **Done** (#122)
 
 10. ~~Add live provider smoke test harness.~~ **Done** (#123)
-    - Remaining before 1.0: broaden to ≥3 representative providers and record
-      verified model IDs in release notes.
+    - Remaining before 1.0: broaden to ≥3 representative providers (#144) and
+      promote matrix cells (#145); record verified model IDs in release notes.
 
 11. ~~Clarify sync batch behavior inside active event loops.~~ **Done** (#124)
 
 12. ~~Add input size limit design.~~ **Done** (#125)
     - Remaining: implement the accepted design (`InputTooLargeError` / 50 MiB
-      default) before or with 1.0 if the design is accepted as-is.
+      default) — **Tracked** (#143).
 
 13. ~~Add release checklist.~~ **Done** (#126)
 
@@ -1009,18 +1011,25 @@ Tracked against GitHub issues. Completed items stay listed for history.
 
 15. ~~Turn benchmark script into documented maintainer tool.~~ **Done** (#128)
 
+Additional P1 tracking opened 2026-07-27:
+
+- Package Unreleased docs/harness work as `0.10.0` (#147).
+- 1.0 contract freeze review (#148).
+- Design `ExtractResult` / richer diagnostics (#149).
+- Finish missing Phase 0 labels (#150).
+
 ### P2 After 1.0
 
-16. Add JSONL output for CLI batch.
+16. Add JSONL output for CLI batch. **Tracked** (#151)
     - Area: CLI.
     - Acceptance: output streams per item and preserves error records.
 
-17. Add batch usage aggregation.
+17. Add batch usage aggregation. **Tracked** (#152)
     - Area: reliability.
     - Acceptance: per-item and total usage are available without breaking simple
       output.
 
-18. Design rate limiting separate from concurrency.
+18. Design rate limiting separate from concurrency. **Tracked** (#153)
     - Area: reliability.
     - Acceptance: design handles provider quotas and tests timing behavior with
       mocked clocks where practical.
@@ -1044,7 +1053,7 @@ Tracked against GitHub issues. Completed items stay listed for history.
     - Area: inputs.
     - Acceptance: chunk planning is testable without live model calls.
 
-23. Add batch checkpoint and resume design.
+23. Add batch checkpoint and resume design. **Tracked** (#154)
     - Area: CLI.
     - Acceptance: design covers successful items, failed items, input identity,
       and repeatability.
@@ -1157,7 +1166,7 @@ Recommended cadence:
 
 ## Near-Term Recommended Sequence
 
-Completed through `0.10.0` / #138:
+Completed through `0.9.0` + #138 on `main` (packaging as `0.10.0` still open — #147):
 
 1. ~~Link this roadmap from the README.~~
 2. ~~Ship provider install and CLI partial-failure work.~~
@@ -1168,17 +1177,18 @@ Completed through `0.10.0` / #138:
 7. ~~Add CLI contract docs.~~
 8. ~~Cut `0.9.0` as beta.~~
 9. ~~Add opt-in live provider smoke harness + troubleshooting/release docs.~~
-10. ~~Package the Phase 1 follow-ups as `0.10.0` and refresh the landing page.~~
+10. Package the Phase 1 follow-ups as `0.10.0` and refresh release metadata. **Tracked** (#147)
 
 Next coherent sequence toward `1.0.0`:
 
-1. Accept or revise the input size limits design, then implement it.
+1. Accept or revise the input size limits design, then implement it. **Tracked** (#143)
 2. Broaden live smoke checks to at least three representative providers and
-   record verified model IDs.
+   record verified model IDs. **Tracked** (#144)
 3. Promote more provider-matrix cells from expected → verified where evidence
-   exists.
+   exists. **Tracked** (#145)
 4. Decide whether a generated API-reference page is required for 1.0 or whether
-   the README reference is enough.
-5. Run the maintainer release checklist end-to-end on a dry run.
+   the README reference is enough. **Tracked** (#146)
+5. Run the maintainer release checklist end-to-end on a dry run / freeze review.
+   **Tracked** (#147, #148)
 6. Cut `1.0.0` only when the Phase 2 release gates pass.
 
