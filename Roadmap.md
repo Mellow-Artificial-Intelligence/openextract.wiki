@@ -7,13 +7,13 @@ still leaving room to learn from users and provider behavior.
 
 Planning horizon: 2026 H2 through 2028+.
 
-Status baseline: `openextract` is currently a beta Python package at `0.9.0`
-(shipping 2026-07-12) with a compact public API, documented stability/compatibility
+Status baseline: `openextract` is currently a beta Python package at `0.10.0`
+(shipping 2026-07-28) with a compact public API, documented stability/compatibility
 policy, provider extras, CLI contracts, docs pages beyond the README, examples,
 SSRF protections for URL input, pinned GitHub Actions, and a rolling dependency
 embargo. Phase 1 follow-up docs/harness work from issues #119–#127 / #138
-(`extract_many` event-loop guard, live smoke, SECURITY.md expansion) is on `main`
-under `CHANGELOG.md` `[Unreleased]`; packaging as `0.10.0` is tracked in #147.
+(`extract_many` event-loop guard, live smoke, SECURITY.md expansion) is packaged
+in `0.10.0` (#147). Open P1/P2 work toward `1.0.0` continues in #143–#154 / #155.
 
 ## North Star
 
@@ -195,7 +195,7 @@ Target window: 2026 Q3.
 Recommended release target: `0.9.0`.
 
 **Status: complete.** `0.9.0` shipped 2026-07-12; remaining Phase 1 docs/harness
-items closed via #119–#127 / #138; packaging as `0.10.0` tracked in #147.
+items closed via #119–#127 / #138 and packaged as `0.10.0` (2026-07-28, #147).
 
 Theme: reduce ambiguity, harden boundaries, and document current behavior before
 adding major new concepts.
@@ -1013,7 +1013,7 @@ Tracked against GitHub issues. Completed items stay listed for history.
 
 Additional P1 tracking opened 2026-07-27:
 
-- Package Unreleased docs/harness work as `0.10.0` (#147).
+- ~~Package Unreleased docs/harness work as `0.10.0`.~~ **Done** (#147).
 - 1.0 contract freeze review (#148).
 - Design `ExtractResult` / richer diagnostics (#149).
 - Finish missing Phase 0 labels (#150).
@@ -1166,7 +1166,7 @@ Recommended cadence:
 
 ## Near-Term Recommended Sequence
 
-Completed through `0.9.0` + #138 on `main` (packaging as `0.10.0` still open — #147):
+Completed through `0.10.0` (#147):
 
 1. ~~Link this roadmap from the README.~~
 2. ~~Ship provider install and CLI partial-failure work.~~
@@ -1177,7 +1177,7 @@ Completed through `0.9.0` + #138 on `main` (packaging as `0.10.0` still open —
 7. ~~Add CLI contract docs.~~
 8. ~~Cut `0.9.0` as beta.~~
 9. ~~Add opt-in live provider smoke harness + troubleshooting/release docs.~~
-10. Package the Phase 1 follow-ups as `0.10.0` and refresh release metadata. **Tracked** (#147)
+10. ~~Package the Phase 1 follow-ups as `0.10.0` and refresh release metadata.~~ **Done** (#147)
 
 Next coherent sequence toward `1.0.0`:
 
@@ -1188,7 +1188,7 @@ Next coherent sequence toward `1.0.0`:
    exists. **Tracked** (#145)
 4. Decide whether a generated API-reference page is required for 1.0 or whether
    the README reference is enough. **Tracked** (#146)
-5. Run the maintainer release checklist end-to-end on a dry run / freeze review.
-   **Tracked** (#147, #148)
+5. Run the maintainer release checklist end-to-end on a freeze review.
+   **Tracked** (#148)
 6. Cut `1.0.0` only when the Phase 2 release gates pass.
 
