@@ -8,12 +8,15 @@ still leaving room to learn from users and provider behavior.
 Planning horizon: 2026 H2 through 2028+.
 
 Status baseline: `openextract` is currently a beta Python package at `0.10.0`
-(shipping 2026-07-28) with a compact public API, documented stability/compatibility
+(shipping 2026-08-01) with a compact public API, documented stability/compatibility
 policy, provider extras, CLI contracts, docs pages beyond the README, examples,
 SSRF protections for URL input, pinned GitHub Actions, and a rolling dependency
-embargo. Phase 1 follow-up docs/harness work from issues #119–#127 / #138
-(`extract_many` event-loop guard, live smoke, SECURITY.md expansion) is packaged
-in `0.10.0` (#147). Open P1/P2 work toward `1.0.0` continues in #143–#154 / #155.
+embargo. Post-`0.10.0` work on `main` (PRs #167–#174) adds non-blocking async media
+I/O, transient-only retries with Retry-After, OpenAI Responses defaults,
+configurable input size limits (`InputTooLargeError`), and bounded/cancel-safe
+streaming batch APIs (`iter_extract_many_async`) — still listed under CHANGELOG
+`[Unreleased]` until the next minor cut (#178). Full wiki refresh tracked in #175.
+Open product work toward `1.0.0` / scale: #160, #162, #164, #165, #176–#186.
 
 ## North Star
 
@@ -55,10 +58,12 @@ Already available:
 - `extract_async`
 - `extract_many`
 - `extract_many_async`
+- `iter_extract_many_async`
 - `extract_with_usage`
 - `extract_with_usage_async`
 - `Usage`
 - `ExtractionError`
+- `InputTooLargeError`
 - `UrlFetchError`
 - `SchemaValidationError`
 - `ModelError`
@@ -93,7 +98,8 @@ Current output contract:
 - Provider capability matrix with verified / expected / unknown status.
 - Troubleshooting guide and maintainer release checklist.
 - Opt-in live provider smoke harness (`OPENEXTRACT_LIVE_SMOKE=1`).
-- Input size limits design proposal (`docs/design/input-size-limits.md`).
+- Configurable input size limits (`InputTooLargeError`, 50 MiB default; design at `docs/design/input-size-limits.md`).
+- Bounded, cancel-safe batch scheduling and `iter_extract_many_async` streaming.
 - PEP 561 marker via `py.typed`.
 - Pinned GitHub Actions.
 - Rolling 24-hour dependency embargo through `uv`.
@@ -107,15 +113,18 @@ Current output contract:
   arguments rather than a larger configuration object.
 - URL handling is safer than a naive fetch, but remote input remains a
   security-sensitive boundary (DNS rebinding is still out of scope).
-- Local files and URLs are fully read into memory before model submission; size
-  limits are designed but not yet implemented.
+- Local files and URLs are fully buffered up to a configurable per-input cap
+  (default 50 MiB); oversized inputs fail before the model call.
 - Provider capability matrix exists, but many media cells are still expected /
-  unknown pending broader live verification.
-- There is no dedicated evaluation harness for extraction accuracy.
-- Live provider smoke coverage is opt-in and currently one representative path;
-  1.0 still wants broader provider verification.
-- Batch behavior is useful but still basic: no rate limiting, checkpoints,
-  per-item usage aggregation, or JSONL output.
+  unknown pending broader live verification (#176, #185).
+- There is no dedicated evaluation harness for extraction accuracy (#181).
+- Live provider smoke coverage is opt-in and currently one OpenAI path; 1.0 still
+  wants ≥3 representative providers (#176).
+- Library batch scheduling is bounded and streamable; CLI still lacks JSONL /
+  progress / concurrency flags (#164), and there is no rate limiting (#179) or
+  checkpoint/resume design (#180) yet.
+- Rolling dependency embargo cutoff on `main` is stale because the daily bump
+  workflow fails on a stale `chore/embargo-bump` branch (#177).
 
 ## Strategic Workstreams
 
@@ -157,7 +166,8 @@ Goal: make the roadmap actionable and keep it connected to releases.
 - Keep this file as the source of truth for long-range direction.
 - Create GitHub milestones matching the major phases.
 - Convert the immediate issue candidates near the end of this file into tracked
-  issues. Near-term 1.0 / P2 follow-ups filed as #143–#154 (2026-07-27).
+  issues. Cadence filings: #143–#154 (2026-07-27), #157–#165 (2026-08-01),
+  #175–#186 (2026-08-03). Full wiki sync tracked in #175.
 - Add labels for workstreams:
   - `area:api`
   - `area:cli`
@@ -908,17 +918,17 @@ This section lists detailed epics that can be scheduled into phases.
 - ~~Validate retry settings.~~ **Done**
 - ~~Validate concurrency settings.~~ **Done**
 - Add per-call timeout strategy if supported cleanly.
-- Add rate limiting separate from concurrency.
-- Add batch checkpointing and resume.
-- Add JSONL streaming output.
+- Add rate limiting separate from concurrency. **Tracked** (#179)
+- Add batch checkpointing and resume. **Tracked** (#180)
+- Add JSONL streaming output. **Tracked** (#164)
 - Add retry summaries.
 - Add cancellation guidance for async users.
 - Keep transient model failures distinct from validation failures.
 
 ### Evaluation
 
-- Build fixture datasets with non-sensitive sample files.
-- Define field-level comparison metrics.
+- Build fixture datasets with non-sensitive sample files. **Tracked** (#181)
+- Define field-level comparison metrics. **Tracked** (#181)
 - Capture cost and latency during live evals.
 - Track quality regressions by release.
 - Publish model comparison docs only when data is fresh and reproducible.
@@ -929,11 +939,11 @@ This section lists detailed epics that can be scheduled into phases.
 - Keep SSRF protections on by default.
 - ~~Document private URL opt-out risks.~~ **Done**
 - Consider allowlist-based URL fetching for locked-down environments.
-- Add response size limits.
+- ~~Add response size limits.~~ **Done** (#163)
 - Avoid logging raw media, schema contents that may include secrets, or provider
   credentials.
 - Keep GitHub Actions pinned.
-- Maintain dependency embargo.
+- Maintain dependency embargo. **Repair tracked** (#177)
 - Add security advisory workflow docs.
 - Consider fuzzing URL parsing and input classification.
 
@@ -951,7 +961,7 @@ This section lists detailed epics that can be scheduled into phases.
 
 - Keep README short enough for quick start.
 - Move deeper material into docs pages. *(started: `docs/cli.md`, `providers.md`, `troubleshooting.md`, `live-smoke.md`, `benchmarking.md`, design notes)*
-- Add API reference. *(README reference exists; dedicated generated page still open)*
+- ~~Add API reference.~~ **Done** (`docs/api-reference.md`; generated page optional)
 - ~~Add troubleshooting guide.~~ **Done**
 - ~~Add provider setup guide.~~ **Done** (capability matrix + install extras)
 - ~~Add security guide.~~ **Done** (`SECURITY.md` URL model)
@@ -987,99 +997,66 @@ Tracked against GitHub issues. Completed items stay listed for history.
 
 ### P1 Before 1.0
 
-8. Add API reference docs. **Tracked** (#146)
-   - Area: docs.
-   - Acceptance: public functions, parameters, returns, and errors are covered.
-   - Note: README API reference exists; decide whether a generated/docs-site page
-     is required for 1.0.
-
+8. ~~Add API reference docs.~~ **Done for 1.0 scope** (#146 / #166): canonical
+   `docs/api-reference.md` + drift check. Generated site page remains optional.
 9. ~~Add troubleshooting guide.~~ **Done** (#122)
-
 10. ~~Add live provider smoke test harness.~~ **Done** (#123)
-    - Remaining before 1.0: broaden to ≥3 representative providers (#144) and
-      promote matrix cells (#145); record verified model IDs in release notes.
-
+    - Remaining before 1.0: broaden to ≥3 representative providers — **Tracked** (#176);
+      promote matrix cells — **Tracked** (#185); record verified model IDs in release notes.
 11. ~~Clarify sync batch behavior inside active event loops.~~ **Done** (#124)
-
-12. ~~Add input size limit design.~~ **Done** (#125)
-    - Remaining: implement the accepted design (`InputTooLargeError` / 50 MiB
-      default) — **Tracked** (#143).
-
+12. ~~Add input size limit design + implement.~~ **Done** (#125, #143, #163 / PR #173)
 13. ~~Add release checklist.~~ **Done** (#126)
-
 14. ~~Document CLI stdout and stderr contracts.~~ **Done** (#127)
-
 15. ~~Turn benchmark script into documented maintainer tool.~~ **Done** (#128)
 
-Additional P1 tracking opened 2026-07-27:
+Additional tracking (current open set):
 
-- ~~Package Unreleased docs/harness work as `0.10.0`.~~ **Done** (#147).
-- 1.0 contract freeze review (#148).
-- Design `ExtractResult` / richer diagnostics (#149).
-- Finish missing Phase 0 labels (#150).
+- ~~Package Phase 1 follow-ups as `0.10.0`.~~ **Done** (#147 / #170).
+- Cut next minor for Unreleased post-`0.10.0` work — **Tracked** (#178).
+- Refresh this wiki against `main` — **Tracked** (#175).
+- Repair dependency embargo bump workflow — **Tracked** (#177).
+- Reusable `Extractor` / `AsyncExtractor` sessions — **Tracked** (#160) **P0**.
+- Typed `ExtractionInput` / `ExtractionResult` contracts — **Tracked** (#162).
+- CLI ergonomics for large batches (JSONL, concurrency, progress) — **Tracked** (#164).
+- Missing Phase 0 labels/milestones — **Tracked** (#186).
 
-### P2 After 1.0
+### P2 After 1.0 / scale
 
-16. Add JSONL output for CLI batch. **Tracked** (#151)
-    - Area: CLI.
-    - Acceptance: output streams per item and preserves error records.
-
-17. Add batch usage aggregation. **Tracked** (#152)
-    - Area: reliability.
-    - Acceptance: per-item and total usage are available without breaking simple
-      output.
-
-18. Design rate limiting separate from concurrency. **Tracked** (#153)
-    - Area: reliability.
-    - Acceptance: design handles provider quotas and tests timing behavior with
-      mocked clocks where practical.
-
-19. Build evaluation fixture dataset.
-    - Area: evaluation.
-    - Acceptance: includes at least invoices, receipts, document summary, and
-      meeting-notes style fixtures with expected outputs.
-
-20. Add field-level evaluation metrics.
-    - Area: evaluation.
-    - Acceptance: reports exact, normalized, missing, extra, and type-invalid
-      fields.
-
-21. Design evidence/provenance result shape.
-    - Area: API.
-    - Acceptance: design covers source snippets, page/timestamp references,
-      confidence caveats, privacy, and backward compatibility.
-
-22. Add optional large-document chunk planning.
-    - Area: inputs.
-    - Acceptance: chunk planning is testable without live model calls.
-
-23. Add batch checkpoint and resume design. **Tracked** (#154)
-    - Area: CLI.
-    - Acceptance: design covers successful items, failed items, input identity,
-      and repeatability.
+16. Add JSONL output for CLI batch. **Tracked** via CLI ergonomics (#164)
+    (supersedes closed #151).
+17. Add batch usage aggregation. **Tracked** via typed result contracts (#162)
+    (supersedes closed #152).
+18. Design rate limiting separate from concurrency. **Tracked** (#179)
+19. Scaffold evaluation fixture dataset + field-level metrics. **Tracked** (#181)
+20. Design evidence/provenance result shape. **Tracked** (#182)
+21. Add optional large-document chunk planning. *(not yet filed — still backlog)*
+22. Add batch checkpoint and resume design. **Tracked** (#180)
+23. Reduce cold-start / provider error-classification overhead. **Tracked** (#165)
+24. Add `InputFileError` for local file failures. **Tracked** (#183)
+25. Document/exemplify `iter_extract_many_async`. **Tracked** (#184)
 
 ### P3 Long Horizon
 
-24. Add optional preprocessing extras.
+26. Add optional preprocessing extras.
     - Area: inputs.
     - Acceptance: extras do not affect base install and are documented clearly.
 
-25. Add workflow integration examples.
+27. Add workflow integration examples.
     - Area: docs.
     - Acceptance: at least one orchestrator or service wrapper example includes
       retries, errors, and secret handling.
 
-26. Add policy controls for providers and URL fetching.
+28. Add policy controls for providers and URL fetching.
     - Area: security.
     - Acceptance: users can restrict provider prefixes, remote URLs, and private
       network access explicitly.
 
-27. Add plugin/extension design.
+29. Add plugin/extension design.
     - Area: API.
     - Acceptance: extension points are narrow, documented, and do not weaken
       default safety.
 
-28. Add long-term support policy.
+30. Add long-term support policy.
     - Area: release.
     - Acceptance: supported versions, Python versions, and security-fix policy
       are documented.
@@ -1090,15 +1067,16 @@ Before larger changes, write short design notes for:
 
 - ~~Public API stability and 1.0 contract.~~ **Done** (README stability +
   compatibility policy).
-- Rich result object versus separate helper functions. **Tracked** (#149)
-- ~~Input size limits and large-media handling.~~ **Drafted**
-  (`docs/design/input-size-limits.md`); implementation **Tracked** (#143).
+- Rich result object versus separate helper functions. **Tracked** via #162
+  (closed design attempt #149 did not land a note).
+- ~~Input size limits and large-media handling.~~ **Implemented**
+  (`docs/design/input-size-limits.md`, #163 / PR #173).
 - ~~Provider capability matrix methodology.~~ **Done** (`docs/providers.md`
-  verified / expected / unknown).
-- Batch rate limiting and resumability. **Tracked** (#153, #154)
-- Evidence/provenance metadata.
-- Evaluation metrics and fixture policy.
-- CLI JSONL and output contract. **Tracked** (#151)
+  verified / expected / unknown); promotions continue in #185.
+- Batch rate limiting and resumability. **Tracked** (#179, #180)
+- Evidence/provenance metadata. **Tracked** (#182)
+- Evaluation metrics and fixture policy. **Tracked** (#181)
+- CLI JSONL and output contract. **Tracked** via #164
 
 Each design note should answer:
 
@@ -1179,16 +1157,19 @@ Completed through `0.10.0` (#147):
 9. ~~Add opt-in live provider smoke harness + troubleshooting/release docs.~~
 10. ~~Package the Phase 1 follow-ups as `0.10.0` and refresh release metadata.~~ **Done** (#147)
 
+Shipped on `main` after `0.10.0` (still Unreleased until #178):
+
+1. ~~Implement input size limits.~~ **Done** (#163 / PR #173)
+2. ~~Bounded cancel-safe batch + `iter_extract_many_async`.~~ **Done** (#161 / PR #174)
+3. ~~Async media non-blocking I/O, retry reuse, transient-only retries.~~ **Done** (#157–#159)
+4. ~~Canonical API reference + CI drift repair.~~ **Done** (#166 / PR #172)
+
 Next coherent sequence toward `1.0.0`:
 
-1. Accept or revise the input size limits design, then implement it. **Tracked** (#143)
-2. Broaden live smoke checks to at least three representative providers and
-   record verified model IDs. **Tracked** (#144)
-3. Promote more provider-matrix cells from expected → verified where evidence
-   exists. **Tracked** (#145)
-4. Decide whether a generated API-reference page is required for 1.0 or whether
-   the README reference is enough. **Tracked** (#146)
-5. Run the maintainer release checklist end-to-end on a freeze review.
-   **Tracked** (#148)
+1. Refresh this wiki so contributors trust the backlog links. **Tracked** (#175)
+2. Repair the dependency embargo bump workflow. **Tracked** (#177)
+3. Cut the next minor release packaging Unreleased work. **Tracked** (#178)
+4. Broaden live smoke to ≥3 representative providers; promote matrix cells. **Tracked** (#176, #185)
+5. Land reusable sessions (#160), typed input/result contracts (#162), and CLI
+   batch ergonomics (#164).
 6. Cut `1.0.0` only when the Phase 2 release gates pass.
-
