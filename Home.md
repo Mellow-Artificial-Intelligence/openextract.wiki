@@ -1,1 +1,1 @@
-Welcome to the open-xtract wiki!
+Welcome to the openextract wiki!
